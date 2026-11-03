@@ -1,0 +1,9 @@
+.idea
+docs
+vue/node_modules
+
+# 日志文件
+logs/
+
+# 上传的文件目录
+file/
