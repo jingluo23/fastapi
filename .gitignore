@@ -7,3 +7,9 @@ logs/
 
 # 上传的文件目录
 file/
+/wx/
+/gzh/
+.env
+
+# 网页机器人浏览器登录态(含cookie, 不提交)
+.cu_state/

@@ -3,6 +3,7 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/.idea/fastapi.iml" filepath="$PROJECT_DIR$/.idea/fastapi.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/llmkit.iml" filepath="$PROJECT_DIR$/.idea/llmkit.iml" />
     </modules>
   </component>
 </project>
