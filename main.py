@@ -8,7 +8,7 @@ from loguru import logger
 
 from core.config import settings
 from core.exception_handler import register_exception_handlers
-from routers import user
+from routers import user, index, login
 
 app = FastAPI(title="FastAPI权限系统",
               docs_url="/docs",
@@ -18,6 +18,8 @@ app = FastAPI(title="FastAPI权限系统",
 register_exception_handlers(app)
 
 # 注册路由(以后每写一个路由文件, 就在这里注册一次)
+app.include_router(index.router)
+app.include_router(login.router)
 app.include_router(user.router)
 
 # 跨域配置

@@ -2,5 +2,31 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第0阶段-零基础FastAPI+Vue3全栈实战教程/⭐️⭐️⭐️课程配套源码/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第10阶段-Agent开发/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第10阶段-Agent开发/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第11阶段-Agent开发(LangGraph多智能体)/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第12阶段-AgentHarness开发/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第12阶段-AgentHarness开发/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第13阶段-AgenticRAG智能体检索/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第13阶段-AgenticRAG智能体检索/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第14阶段-AI搜索应用开发/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第14阶段-AI搜索应用开发/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第15阶段-DeepResearch/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第15阶段-DeepResearch/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第3阶段-多轮对话与流式应用/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第3阶段-多轮对话与流式应用/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第4阶段-结构化输出与信息抽取/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第4阶段-结构化输出与信息抽取/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第5阶段-函数调用与工具集成/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第5阶段-函数调用与工具集成/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第6阶段-MCP协议开发/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第6阶段-MCP协议开发/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第7阶段-RAG检索增强·基础篇/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第7阶段-RAG检索增强·基础篇/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第8阶段-RAG检索增强·进阶篇/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第8阶段-RAG检索增强·进阶篇/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第9阶段-GraphRAG知识图谱检索/⭐️⭐️⭐️课程配套源码-视频开始/fast" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docs/第9阶段-GraphRAG知识图谱检索/⭐️⭐️⭐️课程配套源码-视频结束/fast" vcs="Git" />
   </component>
 </project>
