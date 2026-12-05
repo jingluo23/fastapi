@@ -13,3 +13,4 @@ file/
 
 # 网页机器人浏览器登录态(含cookie, 不提交)
 .cu_state/
+/.claude/

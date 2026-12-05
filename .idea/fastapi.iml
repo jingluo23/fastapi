@@ -19,6 +19,20 @@
       <sourceFolder url="file://$MODULE_DIR$/docs/第7阶段-RAG检索增强·基础篇/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/docs/第8阶段-RAG检索增强·进阶篇/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/docs/第8阶段-RAG检索增强·进阶篇/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第10阶段-Agent开发/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第10阶段-Agent开发/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第11阶段-Agent开发(LangGraph多智能体)/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第11阶段-Agent开发(LangGraph多智能体)/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第12阶段-AgentHarness开发/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第12阶段-AgentHarness开发/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第13阶段-AgenticRAG智能体检索/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第13阶段-AgenticRAG智能体检索/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第14阶段-AI搜索应用开发/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第14阶段-AI搜索应用开发/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第15阶段-DeepResearch/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第16、17、18阶段-多模态与ComputerUse/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第9阶段-GraphRAG知识图谱检索/⭐️⭐️⭐️课程配套源码-视频开始/fast/fastapi/app" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/docs/第9阶段-GraphRAG知识图谱检索/⭐️⭐️⭐️课程配套源码-视频结束/fast/fastapi/app" isTestSource="false" />
     </content>
     <orderEntry type="jdk" jdkName="D:\software\miniconda3\envs\fastapi" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
