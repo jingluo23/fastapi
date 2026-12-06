@@ -8,7 +8,7 @@ from loguru import logger
 
 from core.config import settings
 from core.exception_handler import register_exception_handlers
-from routers import user, index, login, profile, role, menu, chat
+from routers import user, index, login, profile, role, menu, chat, extract
 
 app = FastAPI(title="FastAPI权限系统",
               docs_url="/docs",
@@ -25,6 +25,7 @@ app.include_router(profile.router)
 app.include_router(role.router)
 app.include_router(menu.router)
 app.include_router(chat.router)
+app.include_router(extract.router)
 
 # 跨域配置
 # 这个配置就是告诉浏览器: "允许外部网站访问我"
