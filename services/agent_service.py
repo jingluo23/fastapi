@@ -119,13 +119,16 @@ def _parsed_plan(r: dict) -> AgentPlan:
 
     data = robust_parse.parse_json_safely(r["raw_content"])
 
+    # 记录语义校验的错误清单: 全部防线失败时把它带进错误信息, 方便定位是哪个字段不对
+    error_detail: list | None = None
     if data is not None:
-        plan, errors = robust_parse.validate_schema(data, AgentPlan)
+        plan, error_detail = robust_parse.validate_schema(data, AgentPlan)
         if plan is not None:
             return plan
 
     # 如果这样还是失败, 直接放弃
-    raise ServiceError("规划器输出解析失败, 请重试任务")
+    detail = f"({'; '.join(error_detail)})" if error_detail else ""
+    raise ServiceError(f"规划器输出解析失败, 请重试任务{detail}")
 
 
 def make_plan(task: str) -> tuple[AgentPlan, dict]:
@@ -206,7 +209,7 @@ def _run_tool(name: str, args: dict) -> tuple[str, bool]:
 
 def _run_think(step: AgentStep, task: str, done_notes: list[str]) -> tuple[str, dict]:
     """
-    执行一个思考步骤: 不需要查数据, 大模型基于任务+已有的通过工具拿到的结果吧本步骤想清楚
+    执行一个思考步骤: 不需要查数据, 大模型基于任务+已有的通过工具拿到的结果把本步骤想清楚
     """
     done_text = "\n".join(f"- {note}" for note in done_notes) or "(前面还没有产出)"
 
@@ -240,8 +243,7 @@ def run_agent_stream(task: str, temperature: float | None = None):
     Agent主循环(流式生成器): 规划 -> 逐步执行(如果失败重规划) -> 汇总报告
     """
     usage = {}  # 全程总账单
-    counter = time.perf_counter()
-    start = counter  # 全程总秒表
+    start = time.perf_counter()  # 全程总秒表
 
     # 第一步: 规划
     plan, u = make_plan(task)

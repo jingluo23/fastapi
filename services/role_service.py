@@ -31,7 +31,16 @@ def select_role_list(db: Session, role_name: str | None = None) -> list[Role]:
 
     stmt = stmt.order_by(Role.role_sort)
 
-    return list(db.execute(stmt).scalar().all())
+    # 注意是scalars(): 返回ORM对象列表; 写成scalar()拿到的是单个对象, 再.all()必报错
+    return list(db.execute(stmt).scalars().all())
+
+
+def select_role_schema_list(db: Session) -> list[dict]:
+    """
+    查询所有角色列表并转换成前端格式(给路由层用的公开入口)
+    场景: 新增/修改用户时的角色下拉框
+    """
+    return [_to_schema(role) for role in select_role_list(db)]
 
 
 def select_role_page(db: Session, page_num: int, page_size: int, role_name: str | None) -> tuple[list[Role], int]:

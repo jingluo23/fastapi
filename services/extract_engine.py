@@ -48,7 +48,8 @@ def extract(text: str, template: dict) -> dict:
     result["raw_content"] = r["raw_content"]            # 原始输出先存证(不管解析成功与否)
     result["usage"] = _merge_usage(result["usage"], r["usage"])  # 第一笔账入账
     result["elapsed_ms"] += r["elapsed_ms"]             # 第一段耗时入账
-    result["trace"].append(f"主调用: finish={r['finish_reason']}, parsed={'成功' if r['parsed'] else '失败'}")  # 首条证据
+    result["trace"].append(
+        f"主调用: finish={r['finish_reason']}, parsed={'成功' if r['parsed'] else '失败'}")  # 首条证据
 
     # 第3段: 一次过 -> valid, 最快的回家路(绝大多数请求走这里)
     if r["parsed"] is not None:                         # parsed非None = 模型一次就交了合法作业

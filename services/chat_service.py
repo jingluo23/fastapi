@@ -110,7 +110,7 @@ def get_messages(db: Session, session_id: int, user_id: int) -> list[dict]:
     查会话的全部消息(按id正序排序)
     """
     session = _get_owned_session(db, session_id, user_id)  # 不是你的会话进不来
-    # 按id正序排序 = 对胡时间线; id自增, 天然带时间顺序
+    # 按id正序排序 = 对话时间线; id自增, 天然带时间顺序
     messages = db.execute(
         select(ChatMessage).where(ChatMessage.session_id == session.id).order_by(ChatMessage.id)).scalars().all()
 
@@ -145,7 +145,7 @@ def touch_session(db: Session, session_id: int, user_id: int) -> None:
 
 def build_context(db: Session, session_id: int, user_id: int, max_rounds: int = MAX_ROUNDS) -> dict:
     """
-    把数据库里的历史重建成发给模型的massages
+    把数据库里的历史重建成发给模型的messages
     """
     # 步骤1: 加载全量历史(id正序=时间线; get_messages自带一个归属校验)
     history = get_messages(db, session_id, user_id)
@@ -287,7 +287,7 @@ def prepare_rag_context(db: Session, session_id: int, user_id: int, content: str
 
 
 def ask(db: Session, session_id: int, user_id: int, content: str, temperature: float | None = None,
-        use_tools: bool = False, kb_id: int | None = None) -> dict:
+        use_tools: bool = False, kb_id: int | None = None, use_graph: bool = False) -> dict:
     """
     对话内核: 一轮完整对话(组装上下文 -> 调用模型 -> 双写消息 -> 收尾)
     """
@@ -297,7 +297,8 @@ def ask(db: Session, session_id: int, user_id: int, content: str, temperature: f
     references = []  # 引用来源: 只有RAG模式才有数据, 其他模型永远都是空列表
     if kb_id:
         # rag模式: 检索知识库注入资料
-        ctx, references = prepare_rag_context(db, session_id, user_id, content, kb_id)
+        ctx, references, _, _ = prepare_rag_context(db, session_id, user_id, content, kb_id,
+                                                    use_graph=use_graph)
     else:
         ctx = build_context(db, session_id, user_id)
         # 工具模式: 把0号位的提示词换成工具版的叮嘱
@@ -312,8 +313,8 @@ def ask(db: Session, session_id: int, user_id: int, content: str, temperature: f
         kwargs = {"thinking": False}
         if temperature is not None:
             kwargs["temperature"] = temperature  # 前端带了温度参数才覆盖默认参数
-            result = llm_client.chat(ctx["messages"], **kwargs)
-            answer, usage, elapsed = result["content"], result["usage"], result["elapsed_ms"]
+        result = llm_client.chat(ctx["messages"], **kwargs)
+        answer, usage, elapsed = result["content"], result["usage"], result["elapsed_ms"]
     elif use_tools:
         # 工具路: 交给循环引擎
         tool_kwargs = {}
@@ -327,11 +328,11 @@ def ask(db: Session, session_id: int, user_id: int, content: str, temperature: f
         kwargs = {"thinking": False}
         if temperature is not None:
             kwargs["temperature"] = temperature  # 前端带了温度参数才覆盖默认参数
-            result = llm_client.chat(ctx["messages"], **kwargs)
-            answer, usage, elapsed = result["content"], result["usage"], result["elapsed_ms"]
+        result = llm_client.chat(ctx["messages"], **kwargs)
+        answer, usage, elapsed = result["content"], result["usage"], result["elapsed_ms"]
 
     # 步骤3: 落盘(用户消息+AI的回复消息同事务原子写入;大模型调用失败则零写入)
-    # 工具中间福成(点菜单/TollMessage)不落库--历史重建仍然只有user/assistant
+    # 工具中间过程(点菜单/ToolMessage)不落库--历史重建仍然只有user/assistant
     save_round(db, session_id, user_id, content, answer, tokens=usage["total_tokens"])
 
     return {

@@ -12,7 +12,7 @@ from core import logger
 from core.config import settings
 from core.exception_handler import ServiceError
 from models import KnowledgeBase, KnowledgeDoc, KnowledgeChunk
-from schemas.rag import KBCreate, KBUpdate, DocOut
+from schemas.rag import KBCreate, KBUpdate, DocOut, KBOut
 from services import document_loader, embedding_client, graph_search, rerank_client, query_rewrite, hybrid_search
 
 # ---------- 知识库状态常量(与前端约定: 按码亮标签) ----------
@@ -43,7 +43,7 @@ def _get_kb(db: Session, kb_id: int) -> KnowledgeBase:
     """
     查知识库并且校验存在
     """
-    kb = db.get(KnowledgeBase, kb_id)  # 没有就是NONE
+    kb = db.get(KnowledgeBase, kb_id)  # 没有就是None
     if kb is None:
         raise ServiceError("知识库不存在")
 
@@ -55,7 +55,6 @@ def _to_kb_dict(kb: KnowledgeBase, doc_count: int = 0, chunk_count: int = 0) -> 
     ORM对象 -> 驼峰的dict(附文档数/块数统计)
     """
     # 先从ORM构建出参模型, 再按照别名导出前端需要的驼峰dict
-    from app.schemas.rag import KBOut
     data = KBOut.model_validate(kb).model_dump(by_alias=True)
     # 统计字段服务层计算, ORM身上没有, 落袋之后手动塞进去
     data["docCount"] = doc_count
@@ -279,10 +278,10 @@ def _ingest_document(db: Session, doc: KnowledgeDoc, kb: KnowledgeBase) -> None:
                 content=chunk,
                 embedding=vector,
             )
-            for i, (chunk, vector) in enumerate(zip(chunks, vectors))
+            for i, (chunk, vector) in enumerate(zip(chunks, vectors, strict=True))
         ])
 
-        # 状态推进到2(就绪) + 回写快熟
+        # 状态推进到2(就绪) + 回写块数
         doc.status = DOC_STATUS_READY
         doc.chunk_count = len(chunks)
         db.commit()

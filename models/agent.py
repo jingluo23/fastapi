@@ -6,12 +6,11 @@ agent任务模型 agent_task
 
 from datetime import datetime
 
-# SmallInteger: PG里的smallint, 2字节足够装状态码
 from sqlalchemy import BigInteger, DateTime, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models import Base
+from models.base import Base
 
 
 class AgentTask(Base):

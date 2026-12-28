@@ -58,7 +58,8 @@ service.interceptors.request.use(
     config => {
         //1.检查是否需要添加token (有些请求不需要身份认证)
         const isToken = config.headers?.isToken !== false
-        const isRepeatSubmit = config.headers?.repeatSubmit !== false
+        //防重复提交开关: 请求头显式传 repeatSubmit: false 才跳过检查(默认都检查)
+        const isRepeatSubmit = config.headers?.repeatSubmit === false
 
         //如果有token并且这个请求需要token
         if (getToken() && isToken) {
@@ -87,9 +88,10 @@ service.interceptors.request.use(
 
                 //检查是否重复提交
                 if (s_data === requestObj.data && requestObj.time - s_time < interval && s_url === requestObj.url) {
-                    //如果是重复提交, 就拒绝这次请求
+                    //如果是重复提交, 就拒绝这次请求(光提示不拦截等于没防)
                     const message = '请勿重复点击'
                     ElMessage.error(message)
+                    return Promise.reject(new Error(message))
                 }
             }
 

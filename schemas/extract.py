@@ -3,7 +3,7 @@
 作用: 定义"抽取结果长什么样子"--字段/类型/约束/缺失策略, 是整个抽取模块的数据契约
 """
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal
 
 from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import BaseModel, Field, field_serializer
@@ -14,15 +14,15 @@ class ResumeSchema(BaseModel):
     简历抽取
     """
     # 姓名: 必抓字段; 可以为None
-    name: Optional[str] = Field(default=None, description="候选人姓名")
+    name: str | None = Field(default=None, description="候选人姓名")
     # 学历: 六档枚举, 模型自创"本科以上"这种词会被直接打回; 没提到是None
-    education: Optional[Literal["大专", "本科", "硕士", "博士", "高中及以下", "其他"]] = Field(
+    education: Literal["大专", "本科", "硕士", "博士", "高中及以下", "其他"] | None = Field(
         default=None, description="最高学历, 只能取六档之一: 大专/本科/硕士/博士/高中及以下/其他"
     )
     # 技能: 没提到给空列表(列表的缺失形态就是空, 不用None)
     skills: list[str] = Field(default_factory=list, description="技能关键词列表")
     # 年限: 允许缺失(应届简历常不写); 给了就必须是0~50的整数
-    years: Optional[int] = Field(default=None, ge=0, le=50, description="工作年限, 非负整数; 简历没写是null")
+    years: int | None = Field(default=None, ge=0, le=50, description="工作年限, 非负整数; 简历没写是null")
 
 
 class CommentSchema(BaseModel):
@@ -39,13 +39,13 @@ class ContractSchema(BaseModel):
     """合同要点抽取Schema: 甲乙方/金额/期限/关键条款"""
     # 设计口径: 法务对名字/财务要金额/项目盯期限——字段全按下游报表反推
     # 甲方: 可空——合同片段常只提到一方, 缺一方不让整单报废
-    party_a: Optional[str] = Field(default=None, description="甲方名称; 没提到给null")
-    party_b: Optional[str] = Field(default=None, description="乙方名称; 没提到给null")  # 乙方同理可空
+    party_a: str | None = Field(default=None, description="甲方名称; 没提到给null")
+    party_b: str | None = Field(default=None, description="乙方名称; 没提到给null")  # 乙方同理可空
     # 金额用float: 下游要汇总统计, 数值口径才好聚合("50万元"应输出500000)
-    amount: Optional[float] = Field(default=None,
+    amount: float | None = Field(default=None,
                                     description="合同金额, 数值口径单位元(50万元输出500000); 没提到给null")
     # 期限用str: 日期表述五花八门("2026年12月31日"/"验收后30日内"), 保留原文最稳
-    due_date: Optional[str] = Field(default=None, description="履行期限, 保留原文表述; 没提到给null")
+    due_date: str | None = Field(default=None, description="履行期限, 保留原文表述; 没提到给null")
     # 关键条款: 违约金/保密/验收标准等法务关注的点(空列表=原文没提)
     key_terms: list[str] = Field(default_factory=list, description="关键条款清单(如违约金/保密/验收标准)")
 
@@ -54,7 +54,7 @@ class MinutesSchema(BaseModel):
     """会议纪要抽取Schema: 议题/决议/待办/参会人"""
     # 设计口径: 决议跟进展/待办追责任——待办自带责任人才追得动人
     # 主题: 可空——有的纪要开门见山没写主题
-    topic: Optional[str] = Field(default=None, description="会议主题; 没提到给null")
+    topic: str | None = Field(default=None, description="会议主题; 没提到给null")
     # 决议清单: 会议定下的事(空列表=没形成决议)
     decisions: list[str] = Field(default_factory=list, description="会议决议清单")
     # 待办条目自带负责人和期限(如"张三负责测试, 12月1日前")

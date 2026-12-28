@@ -12,7 +12,7 @@ from io import BytesIO
 from pathlib import Path
 
 import httpx
-from fastapi import websockets
+import websockets
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -208,7 +208,7 @@ def synthesize_text(text: str, voice_id: str = "stella",
         "billingChars": _billing_len(text),
         "durationMs": duration_ms,
     }
-    
+
     return wav_bytes, meta
 
 

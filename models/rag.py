@@ -14,7 +14,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import BigInteger, DateTime, Integer, SmallInteger, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models import Base
+from models.base import Base
 
 # embedding列的维度: 与embedding_client.EMBEDDING_DIM保持一致(1024维)
 # 换向量模型改维度时, 这两处+建表SQL要一起动(基础篇教学口径: 维度全局固定)

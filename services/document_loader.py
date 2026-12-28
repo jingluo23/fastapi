@@ -1,7 +1,7 @@
 """
 文档加载与切分服务
 作用: RAG入库前的两道预处理工序
-1.把上传的文件(txt/pdf/md)编程一整段纯文本
+1.把上传的文件(txt/pdf/md)变成一整段纯文本
 2.把长文本切成一块一块的带重叠的小块, 供向量化入库
 为什么必须切: 向量模型一次只能"读懂"一小段, 整篇文档如果全部一次性塞进去的话,
 语义会被稀释, 检索时哪一段都想又哪一段都不想--切小块才检索的准确
@@ -27,7 +27,7 @@ def load_text(path: str) -> str:
     if suffix in (".txt", ".md"):
         return Path(path).read_text(encoding="utf-8", errors="ignore")
 
-    # 后缀分支一: .pdf
+    # 后缀分支二: .pdf
     if suffix == ".pdf":
         try:
             reader = PdfReader(path)
@@ -40,14 +40,14 @@ def load_text(path: str) -> str:
     raise ServiceError(f"不支持的文件: {suffix}(目前只支持text/md/pdf)")
 
 
-def _build_splitter(chuck_size: int, chunk_overlap: int) -> RecursiveCharacterTextSplitter:
+def _build_splitter(chunk_size: int, chunk_overlap: int) -> RecursiveCharacterTextSplitter:
     """
     造切分器: 同一套参数可能反复用, 所以单独拎出来构造
     """
     return RecursiveCharacterTextSplitter(
         # 每块的目标长度: 中文一个汉字算一个字符, 500字约等于模型一次能消化的语义量
-        chunk_size=chuck_size,
-        # 相邻块的重叠50字: 切香肠的时候"压膜"--关键句切好在刀口上时
+        chunk_size=chunk_size,
+        # 相邻块的重叠50字: 切香肠的时候"压膜"--关键句切在刀口上时
         chunk_overlap=chunk_overlap,
         # 分隔符优先级
         separators=["\n\n", "\n", "。", "！", "？", "；", " ", ""],

@@ -4,7 +4,7 @@
 """
 from sqlalchemy import Column, Integer
 
-from models import Base
+from models.base import Base
 
 
 class UserRole(Base):

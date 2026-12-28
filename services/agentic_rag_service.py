@@ -250,14 +250,10 @@ def _build_graph(db: Session, fixed_kb_ids: list[int], kbs: list[dict]):
         # 步骤3: 知识库范围按优先级确定: 前端指定 > 模型选择 > 清单前几个
         need_retrieval = parsed.need_retrieval and bool(kbs)
 
-        # 前端明确指定了知识库时优先使用
-        if fixed_kb_ids:
-            # 过滤掉清单里不存在的库ID
-            picked = [i for i in fixed_kb_ids if i in kb_map]
-        # 前端未指定时采用模型选择的库
-        else:
-            # 同样过滤掉模型编造的库ID
-            picked = [i for i in parsed.kb_ids if i in kb_map]
+        # 知识库ID来源: 前端明确指定时优先用前端的; 未指定时用模型选择的
+        # 过滤是必须的: 模型可能编造清单里不存在的库ID, 前端传的也可能过期
+        source_ids = fixed_kb_ids if fixed_kb_ids else parsed.kb_ids
+        picked = [i for i in source_ids if i in kb_map]
 
         # 需要检索但一个有效库都没选出来时
         if need_retrieval and not picked:

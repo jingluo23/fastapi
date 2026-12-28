@@ -5,6 +5,7 @@ from sqlalchemy import select, delete, func
 from sqlalchemy.orm import Session
 from utils.security_utils import encrypt_password
 
+from constants import RoleIdConstants
 from core.exception_handler import ServiceError
 from models import User, Role
 from models.relation import UserRole
@@ -65,6 +66,12 @@ def select_user_by_user_id(db: Session, user_id: int) -> dict | None:
 
 
 def register_user(db: Session, user_body: dict) -> int:
+    """
+    用户注册: 查重 -> 新增用户 -> 默认绑定普通用户角色
+    :param db: 数据库会话
+    :param user_body: 注册请求体(驼峰命名)
+    :return: 1=注册成功(用户名重复时直接抛业务异常)
+    """
     # 步骤1: 根据用户名查询用户信息(查重)
     user_name = user_body.get("userName") or ""
     existing = db.execute(select(User).where(User.user_name == user_name)).scalar_one_or_none()
@@ -81,7 +88,6 @@ def register_user(db: Session, user_body: dict) -> int:
     db.flush()
 
     # 步骤3: 注册用户的角色默认为普通用户(角色ID=2)
-    from app.constants import RoleIdConstants
     db.add(UserRole(user_id=user.user_id, role_id=RoleIdConstants.USER_ROLE_ID))
 
     db.commit()
@@ -200,7 +206,8 @@ def update_user(db: Session, user_body: dict) -> int:
     # 步骤2: 更新用户基本字段(传了才更新, 没传保持原值)
     if user_body.get("userName"):
         user.user_name = user_body["userName"]
-    if user_body.get("sex"):
+    # 注意用is not None: 性别0(男)也是有效值, 写成if user_body.get("sex")会把0误判成"没传"
+    if user_body.get("sex") is not None:
         user.sex = user_body["sex"]
     # 密码加密后更新
     if user_body.get("password"):

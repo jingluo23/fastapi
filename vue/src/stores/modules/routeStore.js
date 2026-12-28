@@ -18,7 +18,7 @@ const useRouteStore = defineStore(
         actions: {
             //设置用户专属路由
             setRouters(routers) {
-                this.sidebarRouters = routers
+                this.routes = routers
             },
             //设置侧边栏路由(固定路由 + 用户专属路由, 侧边栏显示用)
             setSidebarRouters(routers) {
@@ -32,7 +32,7 @@ const useRouteStore = defineStore(
                         //深拷贝一份数据, 避免修改原始数据
                         const routerData = JSON.parse(JSON.stringify(res.data))
 
-                        //转换数据格式: 把后端的数据编程前端路由能用的格式
+                        //转换数据格式: 把后端的数据变成前端路由能用的格式
                         const sidebarRouters = convertToRouters(routerData)
 
                         //保存到仓库
@@ -82,7 +82,7 @@ const convertToRouters = (routers) => {
  */
 const loadView = (view) => {
     for (const path in modules) {
-        //从完整的路径郑提取相对路径
+        //从完整的路径中提取相对路径
         const dir = path.split('views/')[1].split('.vue')[0]
 
         //如果找到了匹配的路径

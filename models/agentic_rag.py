@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 # 共享的模型基类
-from models import Base
+from models.base import Base
 
 
 # AgenticRAG 任务表模型

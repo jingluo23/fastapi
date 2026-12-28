@@ -44,7 +44,7 @@ async def avatar(file: UploadFile = File(...), current_user: dict = Depends(get_
         extension = original_filename[original_filename.rfind("."):]
     # 拼接一个uuid
     unique_filename = uuid.uuid4().hex + extension
-    logger.info(unique_filename + "这里打印")
+    logger.info(f"用户{user_id}上传头像, 落盘文件名: {unique_filename}")
 
     # 第五步: 将文件保存到服务器的硬盘上
     file_path = upload_dir / unique_filename

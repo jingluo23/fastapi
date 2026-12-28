@@ -6,9 +6,14 @@ import asyncio
 import queue
 import threading
 import time
+import warnings
 from pathlib import Path
 
-from langchain.mcp import MCPAdapter
+# langchain.mcp 目前是beta状态, 导入时会打一条"beta告警"
+# 这里临时屏蔽它, 等langchain.mcp转正后删除这段即可
+with warnings.catch_warnings():
+    warnings.filterwarnings("ignore", message=".*is in beta.*", category=DeprecationWarning)
+    from langchain.mcp import MCPAdapter
 from langchain_core.messages import AIMessage, ToolMessage
 
 from services import llm_client
@@ -22,7 +27,7 @@ def _to_text(result) -> str:
     """
     MCP工具返回值规整成纯文本
     适配器吐回来的不是字符串, 而是MCP口径的内容块列表
-    [{ 'type;" 'text', 'text': '2026-10-03...'  }, ....]
+    [{ 'type': 'text', 'text': '2026-10-03...' }, ....]
     MCP允许一次返回多块, 并且还能夹带图像等非文本块
     我们的三件套工具都只返回文本, 把所有text块的正文拼接即可
     """
@@ -84,14 +89,15 @@ async def run_mcp_tool_loop_stream(messages: list[dict], temperature: float | No
                     final = item  # 暂存帧, 循环外再处理
                     usage = _merge_usage(usage, item["usage"])  # 本轮账单入账
 
-            # 步骤2: 没点菜 = 这是最终回答轮, 发送收工帧收摊
+            # 步骤2: 没点菜 = 这是最终回答轮, 发送收工帧收摊(elapsed_ms与tool_agent循环口径一致)
             if not final["tool_calls"]:
                 yield {
                     "type": "done",
                     "content": final["content"],
                     "usage": usage,
                     "trace": trace,
-                    "steps": step
+                    "steps": step,
+                    "elapsed_ms": round((time.perf_counter() - start) * 1000)
                 }
                 return
 

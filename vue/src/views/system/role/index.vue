@@ -164,12 +164,10 @@ const handleUpdate = (row) => {
     //等待DOM更新完成后, 把该角色已经勾选的菜单设置到树上
     nextTick(() => {
       roleMenu.then((res) => {
-        console.log(res, '看看数据')
         //获取该角色已经选中的菜单key数组
         let checkedKeys = res.checkedKeys
         //遍历所有已经选中的菜单key, 在菜单树组件中设置选中状态
         checkedKeys.forEach((v) => {
-          console.log(v, '啊实打实大大多数')
           nextTick(() => {
             menuRef.value.setChecked(v, true, false)
           })

@@ -15,7 +15,7 @@ const isWhiteList = (path) => {
 }
 
 //全局路由守卫 每次路由跳转前都会执行这个函数
-router.beforeEach((to, form, next) => {
+router.beforeEach((to, from, next) => {
     //先检查用户是否有token(相当于检查有没有会员卡)
     if (getToken()) {
         //情况1: 用户有token
@@ -54,7 +54,7 @@ router.beforeEach((to, form, next) => {
                         //根据角色名称确定跳转路径
                         const userRoleName = res.data.roleName
                         let redirectPath = to.path
-                        //如果是根路径, 则通义回到首页
+                        //如果是根路径, 则统一回到首页
                         if (to.path === '/' || to.path === '/index') {
                             if(userRoleName === '超级管理员') {
                                 redirectPath = '/index'
@@ -90,7 +90,7 @@ router.beforeEach((to, form, next) => {
     } else {
         //没有token的话
         if (isWhiteList(to.path)) {
-            //在白名单中, 直接机内
+            //在白名单中, 直接进入
             next()
         } else {
             //否则全部重定向到登录页

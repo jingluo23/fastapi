@@ -8,7 +8,7 @@ from sqlalchemy import BigInteger, DateTime, Integer, String, func, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 # 所有模型共享的"地基"
-from models import Base
+from models.base import Base
 
 
 class ChatSession(Base):
@@ -35,7 +35,7 @@ class ChatSession(Base):
 
 class ChatMessage(Base):
     """
-    消息表 chat_message (文件夹里面的一条条消息")
+    消息表 chat_message (文件夹里面的一条条消息)
     """
     __tablename__ = "chat_message"
 
@@ -49,7 +49,7 @@ class ChatMessage(Base):
     content: Mapped[str] = mapped_column(Text, nullable=False, comment="消息内容")
     # 本条消息的token数
     tokens: Mapped[int | None] = mapped_column(Integer, nullable=True, comment="本条消息的token数")
-    interrupted: Mapped[int] = mapped_column(Integer, nullable=False, default=0, comment="是否诊断半截(0完整 1中断)")
+    interrupted: Mapped[int] = mapped_column(Integer, nullable=False, default=0, comment="是否回答半截(0完整 1中断)")
     # 创建时间(数据库默认当前时间)
     create_at: Mapped[datetime | None] = mapped_column(
         DateTime, server_default=func.current_timestamp(), comment="创建时间"

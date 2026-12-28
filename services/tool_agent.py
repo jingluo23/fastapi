@@ -25,7 +25,7 @@ def _execute_tool(name: str, args: dict) -> str:
     if tool is None:
         # 也把现有菜单念给它听, 下一轮多半就改成真菜名(工具名)了
         names = ", ".join(tool_registry.TOOL_MAP.keys())
-        return f"工具执行失败: 没有教\"{name}\"的工具(可用工具: {names})"
+        return f"工具执行失败: 没有叫\"{name}\"的工具(可用工具: {names})"
 
     # 2.调用工具
     try:
@@ -47,7 +47,7 @@ def _merge_usage(base: dict, extra: dict) -> dict:
 
 def _cut(text: str, limit: int = _TRACE_LIMIT) -> str:
     """
-    证据链专用阶段: 超长文本只保留前limit个字号 + 省略号, 防止刷屏
+    证据链专用截断: 超长文本只保留前limit个字符 + 省略号, 防止刷屏
     """
     text = str(text)
 
@@ -69,7 +69,7 @@ def ask_once(messages: list[dict], temperature: float = 0.0) -> dict:
     if not r["tool_calls"]:
         return {"content": r["content"], "trace": trace, "usage": r["usage"], "elapsed_ms": r["elapsed_ms"]}
 
-    # 第3步: 点了菜 -> 先把点菜单原样记入进历史
+    # 第3步: 点了菜 -> 先把点菜单原样记进历史
     lc_messages.append(r["ai_msg"])
 
     # 逐道菜做出来装进ToolMessage上菜(id要和点菜单配对, 模型靠它对号入座)
@@ -128,8 +128,8 @@ def run_tool_loop(messages: list[dict], temperature: float | None = None) -> dic
         step += 1
         if step > MAX_TOOL_STEPS:
             # 熔断: 模型点菜停不下来的(死循环), 强行收工并且老实交代
-            result[
-                "content"] = f"抱歉, 本次任务需要连续调用工具超过{MAX_TOOL_STEPS}轮, 已强制停止以控制成本, 请换个更具体的问题试试"
+            result["content"] = (f"抱歉, 本次任务需要连续调用工具超过{MAX_TOOL_STEPS}轮, "
+                                 "已强制停止以控制成本, 请换个更具体的问题试试")
             result["steps"] = step - 1
             result["trace"].append(f"熔断: 工具轮数超过{MAX_TOOL_STEPS}, 强制收工")
             result["elapsed_ms"] = round((time.perf_counter() - start) * 1000)
@@ -145,7 +145,7 @@ def run_tool_loop(messages: list[dict], temperature: float | None = None) -> dic
             lc_messages.append(ToolMessage(content=result_text, tool_call_id=tc["id"]))
             result["trace"].append(f"第{step}轮 {tc['name']}({_cut(tc['args'])}) -> {_cut(result_text)}")
 
-        # 步骤6: 回到步骤1记叙文--模型看着上来的菜决定: 再点? 还是开口说话?
+        # 步骤6: 回到步骤1接着问--模型看着上来的菜决定: 再点? 还是开口说话?
 
 
 def run_tool_loop_stream(messages: list[dict], temperature: float | None = None) -> dict:

@@ -30,7 +30,6 @@ class _Retryable(Exception):
     """
     临时性故障标记: 触发指数退避重试
     """
-    pass
 
 
 # 搜索接口地址: 模型服务地址后面拼 /v1/tools/search

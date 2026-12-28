@@ -28,9 +28,9 @@ def _balance_brackets(text: str) -> str:
             continue
         if not in_string and ch in "{[":
             stack.append(ch)  # 字符串外的开括号: 入栈(记下这扇门开了)
-        elif not in_string and ch in "}]":
-            if stack:  # 字符串外的闭括号: 出栈(对应最近开的门关了)
-                stack.pop()
+        elif not in_string and ch in "}]" and stack:
+            # 字符串外的闭括号且栈里有对应的门: 出栈(注意配对关最近开的门; 多余的闭括号直接忽略)
+            stack.pop()
 
     # 补尾: 先补没闭合的字符串引号, 再按开括号的逆序补右括号(后开的先关)
     result = text
@@ -57,8 +57,8 @@ def parse_json_safely(text) -> dict | None:
     # 第2步: 剥markdown围栏(模型爱把JSON包在```json ... ```里——但解析器只要肉不要壳)
     stripped = text.strip()
     if stripped.startswith("```"):
-        # 去掉第一行(```json)和围栏尾行, 中间才是肉
-        inner = "\n".join(l for l in stripped.splitlines()[1:] if not l.strip().startswith("```"))
+        # 去掉第一行(```json)和围栏尾行, 中间才是肉(变量名用line: 单字母l容易和数字1混淆)
+        inner = "\n".join(line for line in stripped.splitlines()[1:] if not line.strip().startswith("```"))
         candidates.append(inner)  # 剥好的也是候选之一
         stripped = inner  # 后续手术在剥好的文本上继续(不能在壳上补括号)
 
@@ -110,9 +110,10 @@ def repair_round(schema, bad_output: str, error_list: list, format_instructions:
     error_text = "\n".join(f"- {e}" for e in error_list)  # 错误清单排版成列表(一条一行, 模型好对照)
     # 修复提示词三要素: 身份(JSON修复助手)+材料(坏输出+清单)+要求(只输出正确json不解释)
     messages = [
+        # 可选拼上格式说明(截断的半截缺字段时模型需要知道完整Schema)
         {"role": "system", "content": (
             "你是JSON修复助手。下面这个json有错误, 请修正所有错误, "
-            f"只输出修正后的json对象, 不要任何解释。\n{format_instructions}"  # 可选拼上格式说明(截断的半截缺字段时模型需要知道完整Schema)
+            f"只输出修正后的json对象, 不要任何解释。\n{format_instructions}"
         )},
         {"role": "user", "content": f"有错误的json:\n{bad_output}\n\n错误清单:\n{error_text}"},
     ]

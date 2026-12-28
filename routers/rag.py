@@ -26,7 +26,7 @@ def create_kb(body: KBCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/kb", summary="知识库列表")
-def create_kb(db: Session = Depends(get_db)):
+def list_kbs(db: Session = Depends(get_db)):
     """
     知识库列表
     """
@@ -99,7 +99,7 @@ def retrieve(kb_id: int, body: RetrieveBody, db: Session = Depends(get_db)):
 
 
 @router.post("/kb/{kb_id}/graph/build", summary="构建知识图谱")
-def delete_documents(kb_id: int, db: Session = Depends(get_db)):
+def build_graph(kb_id: int, db: Session = Depends(get_db)):
     """
     构建图谱
     """

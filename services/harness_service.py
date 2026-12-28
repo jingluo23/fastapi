@@ -75,7 +75,7 @@ def _merge_usage(base: dict, extra: dict) -> dict:
 
 def _cut(text, limit: int = _TRACE_LIMIT) -> str:
     """
-    实际录入里面专用的结果截断
+    实录里专用的结果截断(超长文本只留前limit个字+省略号)
     """
     text = str(text)
 
@@ -110,7 +110,7 @@ def _execute_tool(name: str, args: dict) -> str:
     if tool is None:
         # 也把现有菜单念给它听, 下一轮多半就改成真菜名(工具名)了
         names = ", ".join(tool_registry.TOOL_MAP.keys())
-        return f"工具执行失败: 没有教\"{name}\"的工具(可用工具: {names})"
+        return f"工具执行失败: 没有叫\"{name}\"的工具(可用工具: {names})"
 
     # 2.调用工具
     try:
@@ -136,7 +136,7 @@ def _agent_node(state: HarnessState) -> dict:
             final = item
 
     if final is None:
-        return {"messages": [AIMessage(content="(本轮生成终端, 请重试任务)")]}
+        return {"messages": [AIMessage(content="(本轮生成中断, 请重试任务)")]}
     sw({"usage": final["usage"]})
 
     # 流式拿不到现成的AIMessage, 现场重建一个(id/name/args三件套配对齐全)
@@ -241,15 +241,14 @@ def _consume_stream(graph_input, thread_id: str, round_base: int = 0):
                         yield {"type": "approval_done", "roundNo": round_no, **a}
                     elif "usage" in chunk:
                         usage = _merge_usage(usage, chunk["usage"])  # 本轮账单入账
-                elif mode == "updates":
+                elif mode == "updates" and "__interrupt__" in chunk:
                     # ===== 节点边界帧: 只关心审批弹闸 =====
                     # 注意: __interrupt__ 是藏在updates流里的(不是custom), 必须用elif单独接
-                    if "__interrupt__" in chunk:
-                        intr = chunk["__interrupt__"][0]  # Interrupt对象, value就是审批单
-                        events.append({"kind": "approval", "roundNo": round_no,
-                                       "toolCalls": intr.value["toolCalls"]})
-                        yield {"type": "approval", "roundNo": round_no, "toolCalls": intr.value["toolCalls"]}
-                        waiting = True  # 图已暂停, 流将自然结束
+                    intr = chunk["__interrupt__"][0]  # Interrupt对象, value就是审批单
+                    events.append({"kind": "approval", "roundNo": round_no,
+                                   "toolCalls": intr.value["toolCalls"]})
+                    yield {"type": "approval", "roundNo": round_no, "toolCalls": intr.value["toolCalls"]}
+                    waiting = True  # 图已暂停, 流将自然结束
     except GraphRecursionError:
         # 保险丝熔断: 模型点菜停不下来, 强行收工并老实交代
         yield {"type": "error",
@@ -257,7 +256,7 @@ def _consume_stream(graph_input, thread_id: str, round_base: int = 0):
                "transcript": snapshot(), "result": report}
         return
 
-        # ===== 本段收尾: 两种终局 =====
+    # ===== 本段收尾: 两种终局 =====
     if waiting:
         # 停在审批闸门: 不是失败, 是"等签字" -- 任务状态落成waiting_approval, 前端亮审批卡
         yield {"type": "waiting", "transcript": snapshot(), "result": report, "usage": usage,

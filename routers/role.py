@@ -19,9 +19,7 @@ def select_all_role(db: Session = Depends(get_db)):
     """
     查询所有角色列表(用于新增/修改用户时的角色下拉框)
     """
-    data = [role_service._to_schema(role) for role in role_service.select_role_list(db)]
-
-    return ajax_success(data=data)
+    return ajax_success(data=role_service.select_role_schema_list(db))
 
 
 @router.get("/selectRoleList")

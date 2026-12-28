@@ -1,5 +1,10 @@
+"""
+菜单业务逻辑
+作用: 菜单的增删改查、菜单树构建、前端动态路由构建
+"""
 from sqlalchemy import select, delete
-from starlette.middleware.sessions import Session
+# 注意: 这里的Session是SQLAlchemy的数据库会话, 不是starlette的Session中间件(那个需要itsdangerous)
+from sqlalchemy.orm import Session
 
 from constants import RoleIdConstants
 from models import Menu, RoleMenu, UserRole

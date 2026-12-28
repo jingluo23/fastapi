@@ -1,7 +1,3 @@
-import bcrypt
-
-from core.exception_handler import ServiceError
-
 """
 密码加密与校验工具
 bcrypt特点:
@@ -9,6 +5,9 @@ bcrypt特点:
 2.无法从密文反推出明文
 3.校验时用checkpw对比明文和密文
 """
+import bcrypt
+
+from core.exception_handler import ServiceError
 
 
 def encrypt_password(password: str) -> str:

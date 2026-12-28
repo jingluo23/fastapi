@@ -28,7 +28,7 @@ class LLMServiceError(Exception):
         self.message = message
 
 
-# 全项目统一的助力模型(默认模型, 以后如果要换模型, 只改这一行)
+# 全项目统一的主力模型(默认模型, 以后如果要换模型, 只改这一行)
 DEFAULT_MODEL = "deepseek-flash"
 # 首次对话超时时间(秒): 模型生成完整回答通常几秒钟, 30秒留足余量又不至于干等
 DEFAULT_TIMEOUT = 30
@@ -75,7 +75,7 @@ def _to_lc_messages(messages: list[dict]) -> list:
     """
     把OpenAI风格dict消息转换成LangChain版的消息对象
     """
-    result = []  # 装转换结果的篮字
+    result = []  # 装转换结果的篮子
     for m in messages:
         # 拿角色名查花名册: "user"能查到HumanMessage, 拼错了查出来就是None
         cls = _MESSAGE_CLASSES.get(m.get("role"))
@@ -90,7 +90,7 @@ def _to_lc_messages(messages: list[dict]) -> list:
 
 def chat(messages: list[dict], temperature: float = 0.7, max_tokens: int = 8000, thinking: bool = True) -> dict:
     """
-    非流式对话: 发一组消息, 等完整答案会拉
+    非流式对话: 发一组消息, 等完整答案回来
     """
     # 发车前的三件准备: 造客户端 -> 转换消息格式 -> 按下秒表
     llm = _create_client(temperature, max_tokens, thinking)  # 1.造一个专属客户端
@@ -238,7 +238,7 @@ def structured_chat(messages: list[dict], schema, temperature: float = 0.3, max_
             last_error = e  # 把这次失败的异常记到小本本上
             if attempt < MAX_RETRIES:  # 后面还有重试机会, 才值得等
                 wait = 2 ** (attempt + 1)  # 指数退避: 2秒/4秒
-                logger.warning(f"结构化调用失败(第{attempt + 1} 次尝试), {wait}秒后重试: {type(e).__name__}")
+                logger.warning(f"工具调用失败(第{attempt + 1} 次尝试), {wait}秒后重试: {type(e).__name__}")
                 time.sleep(wait)  # 原地睡 wait 秒
     else:
         # 循环正常走完才执行 => 重试耗尽仍然失败
@@ -271,12 +271,12 @@ def structured_chat(messages: list[dict], schema, temperature: float = 0.3, max_
     }
 
 
-def chat_with_tools(lc_messages: list, tolls: list, temperature: float = 0.0, max_tokens: int = 8000) -> dict:
+def chat_with_tools(lc_messages: list, tools: list, temperature: float = 0.0, max_tokens: int = 8000) -> dict:
     """
     工具对话: 把工具说明书随着请求发给请求, 拿回工具集名称或者直接回答
     """
     llm = _create_client(temperature, max_tokens, thinking=False)  # 造一个专属客户端
-    bound_llm = llm.bind_tools(tolls) if tolls else llm
+    bound_llm = llm.bind_tools(tools) if tools else llm
     start = time.perf_counter()  # 秒表归零
 
     last_error = None  # 创建一个小本本: 记住最后一次失败的异常
@@ -291,7 +291,7 @@ def chat_with_tools(lc_messages: list, tolls: list, temperature: float = 0.0, ma
             last_error = e  # 把这次失败的异常记到小本本上
             if attempt < MAX_RETRIES:  # 后面还有重试机会, 才值得等
                 wait = 2 ** (attempt + 1)  # 指数退避: 2秒/4秒
-                logger.warning(f"结构化调用失败(第{attempt + 1} 次尝试), {wait}秒后重试: {type(e).__name__}")
+                logger.warning(f"工具调用失败(第{attempt + 1} 次尝试), {wait}秒后重试: {type(e).__name__}")
                 time.sleep(wait)  # 原地睡 wait 秒
     else:
         # 循环正常走完才执行 => 重试耗尽仍然失败
@@ -322,14 +322,14 @@ def chat_with_tools(lc_messages: list, tolls: list, temperature: float = 0.0, ma
     }
 
 
-def chat_with_tools_stream(lc_messages: list, tolls: list, temperature: float = 0.0, max_tokens: int = 8000):
+def chat_with_tools_stream(lc_messages: list, tools: list, temperature: float = 0.0, max_tokens: int = 8000):
     """
     工具对话(流式): 一边生成一边返回
     流式下模型的"点菜单"不是一次给全, 而是切成碎片逐段送达
     设计取舍: 流式工具调用不做中途重试, 失败时直接抛出, 让前端感知后重新提问
     """
     llm = _create_client(temperature, max_tokens, thinking=False)  # 造一个专属客户端
-    bound_llm = llm.bind_tools(tolls) if tolls else llm  # 绑定工具
+    bound_llm = llm.bind_tools(tools) if tools else llm  # 绑定工具
     start = time.perf_counter()  # 秒表归零
 
     parts = []  # 正文收集器, 结束时直接join成全文
@@ -365,7 +365,7 @@ def chat_with_tools_stream(lc_messages: list, tolls: list, temperature: float = 
             # 将参数JSON文本 -> dict(挤牙膏拼接回来的json字符串此刻才完整可解析)
             args = json.loads(slot["args"] or "{}")
         except json.JSONDecodeError:
-            args = {}  # 理论上不会发生; 要是发生了直接给一个空参数, 让执行层职级报错回传
+            args = {}  # 理论上不会发生; 要是发生了直接给一个空参数, 让执行层直接报错回传
         tool_calls.append({"name": slot["name"], "args": args, "id": slot["id"]})
 
     elapsed_ms = round((time.perf_counter() - start) * 1000)
@@ -384,17 +384,17 @@ def chat_with_tools_stream(lc_messages: list, tolls: list, temperature: float = 
     }
 
 
-async def achat_with_tools_stream(lc_messages: list, tolls: list, temperature: float = 0.0, max_tokens: int = 8000):
+async def achat_with_tools_stream(lc_messages: list, tools: list, temperature: float = 0.0, max_tokens: int = 8000):
     """
     工具对话(异步流式)
     与同步版的区别:
     1. 本身是异步生成器, 用async for消费(普通生成器的for在它身上用不了)
-    2.底层调用astream(异步流式), 带带模型吐字时不会卡死整个事件循环
+    2.底层调用astream(异步流式), 等待模型吐字时不会卡死整个事件循环
     为什么必须有它: MCP客户端是天生异步的, MCP整个工具循环只能住在异步的世界里
         设计取舍: 流式工具调用不做中途重试, 失败时直接抛出, 让前端感知后重新提问
     """
     llm = _create_client(temperature, max_tokens, thinking=False)  # 造一个专属客户端
-    bound_llm = llm.bind_tools(tolls) if tolls else llm  # 绑定工具
+    bound_llm = llm.bind_tools(tools) if tools else llm  # 绑定工具
     start = time.perf_counter()  # 秒表归零
 
     parts = []  # 正文收集器, 结束时直接join成全文
@@ -429,7 +429,7 @@ async def achat_with_tools_stream(lc_messages: list, tolls: list, temperature: f
             # 将参数JSON文本 -> dict(挤牙膏拼接回来的json字符串此刻才完整可解析)
             args = json.loads(slot["args"] or "{}")
         except json.JSONDecodeError:
-            args = {}  # 理论上不会发生; 要是发生了直接给一个空参数, 让执行层职级报错回传
+            args = {}  # 理论上不会发生; 要是发生了直接给一个空参数, 让执行层直接报错回传
         tool_calls.append({"name": slot["name"], "args": args, "id": slot["id"]})
 
     elapsed_ms = round((time.perf_counter() - start) * 1000)

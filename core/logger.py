@@ -15,7 +15,11 @@ logger.remove()
 logger.add(
     sys.stdout,
     level="INFO",
-    format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>",
+    # 日志着色模板: 绿色时间 | 彩色级别(左对齐8格) | 青色"文件名:行号" - 日志正文
+    format=("<green>{time:YYYY-MM-DD HH:mm:ss}</green> | "
+            "<level>{level: <8}</level> | "
+            "<cyan>{name}</cyan>:<cyan>{line}</cyan> - "
+            "<level>{message}</level>"),
 )
 
 # 同时把日志写入文件(每天一个文件, 最多保留7天)

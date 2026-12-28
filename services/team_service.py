@@ -147,12 +147,15 @@ def _parsed_decision(r: dict) -> RouteDecision:
 
     data = robust_parse.parse_json_safely(r["raw_content"])
 
+    # 记录语义校验的错误清单: 全部防线失败时把它带进错误信息, 方便定位是哪个字段不对
+    error_detail: list | None = None
     if data is not None:
-        decision, errors = robust_parse.validate_schema(data, RouteDecision)
+        decision, error_detail = robust_parse.validate_schema(data, RouteDecision)
         if decision is not None:
             return decision
 
-    raise ServiceError("调度员决策解析失败, 请重试任务")
+    detail = f"({'; '.join(error_detail)})" if error_detail else ""
+    raise ServiceError(f"调度员决策解析失败, 请重试任务{detail}")
 
 
 def _execute_tool(tool_map: dict, name: str, args: dict) -> str:
@@ -192,7 +195,7 @@ def _run_with_tools(lc_messages: list, tools: list) -> tuple[str, dict, list]:
         if step > MAX_WORKER_STEPS:
             return f"本轮工具调用已达{MAX_WORKER_STEPS}次上限, 未能完全完成派单", usage, trace
 
-        # 点菜单原样记入历史
+        # 点菜单原样记进历史
         lc_messages.append(r["ai_msg"])
         # 逐道菜执行
         for tc in r["tool_calls"]:
@@ -329,7 +332,7 @@ def _build_graph(temperature: float | None = None):
 
 def run_team_stream(task: str, temperature: float | None = None):
     """
-    团队主流程(流式生成器): 开工报团队名单 -> 图边跑边转充实况帧 -> 撰写员打字机 -> 交总账
+    团队主流程(流式生成器): 开工报团队名单 -> 图边跑边转发实况帧 -> 撰写员打字机 -> 交总账
     """
     usage = {}  # 全程总账单
     start = time.perf_counter()  # 全程总秒表

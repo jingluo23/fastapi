@@ -209,7 +209,6 @@ const handleAvatarError = () => {
 const getUser = () => {
   getInfo().then(res => {
     state.user = res.data
-    console.log(state.user, '看看更新后的信息');
     form.value = {
       userName: state.user.userName,
       sex: state.user.sex

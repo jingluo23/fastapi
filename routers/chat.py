@@ -36,14 +36,14 @@ def get_messages(session_id: int, db: Session = Depends(get_db), login_user: dic
 def ask(session_id: int, body: AskBody, db: Session = Depends(get_db), login_user: dict = Depends(get_current_user)):
     return ajax_success(
         data=chat_service.ask(db, session_id, login_user["userId"], body.content, temperature=body.temperature,
-                              use_tools=body.use_tools))
+                              use_tools=body.use_tools, kb_id=body.kb_id, use_graph=body.use_graph))
 
 
 def _sse(payload: dict) -> str:
     """
     dict -> 一帧SSE文本
     """
-    # data前缀 + JSON正文 + 空行(\n\n)收尾" = SSE协议里的规定的一个完整帧
+    # data前缀 + JSON正文 + 空行(\n\n)收尾 = SSE协议里规定的一个完整帧
     return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
@@ -57,7 +57,7 @@ def ask_stream(session_id: int, body: AskBody, db: Session = Depends(get_db),
     # 开流前: 归属校验+组装上下文(这一步如果抛出了异常, 走统一异常处理返回JSON)
     # 按工具菜单来源三选一: none纯对话 / local本地工具 / mcp远程mcp工具
 
-    references = None  # 引用来源来表, 引用来源单独带走
+    references = None  # 引用来源列表, 引用来源单独带走
     rewritten = None  # 改写后的检索问题
     graph_triples = None  # 图谱线索三元组
 
@@ -159,20 +159,20 @@ def ask_stream(session_id: int, body: AskBody, db: Session = Depends(get_db),
                 stream_kwargs = {"thinking": False}
                 if body.temperature is not None:
                     stream_kwargs["temperature"] = body.temperature  # 前端带了温度参数才覆盖默认参数
-                    for item in llm_client.chat_stream(ctx["messages"], **stream_kwargs):
-                        if item["type"] == "delta":
-                            sent.append(item["content"])
-                            yield _sse({"delta": item["content"]})
-                        elif item["type"] == "done":
-                            # 正常结束: 完整落盘(带账单), 发送结束帧
-                            chat_service.save_round(db, session_id, user_id, body.content, item["content"],
-                                                    tokens=item["usage"]["total_tokens"])
-                            yield _sse({"done": True, "usage": item["usage"]})
-                        elif item["type"] == "interrupted":
-                            # 服务器断流: 发送错误帧
-                            chat_service.save_round(db, session_id, user_id, body.content, item["content"],
-                                                    interrupted=True)
-                            yield _sse({"error": item["error"] + ", 已保留部分回答"})  # 错误帧
+                for item in llm_client.chat_stream(ctx["messages"], **stream_kwargs):
+                    if item["type"] == "delta":
+                        sent.append(item["content"])
+                        yield _sse({"delta": item["content"]})
+                    elif item["type"] == "done":
+                        # 正常结束: 完整落盘(带账单), 发送结束帧
+                        chat_service.save_round(db, session_id, user_id, body.content, item["content"],
+                                                tokens=item["usage"]["total_tokens"])
+                        yield _sse({"done": True, "usage": item["usage"]})
+                    elif item["type"] == "interrupted":
+                        # 服务器断流: 发送错误帧
+                        chat_service.save_round(db, session_id, user_id, body.content, item["content"],
+                                                interrupted=True)
+                        yield _sse({"error": item["error"] + ", 已保留部分回答"})  # 错误帧
         except llm_client.LLMServiceError as e:
             # 流已经打开, 统一JSON回不去了, 用error帧把人话带给前端
             yield _sse({"error": e.message})

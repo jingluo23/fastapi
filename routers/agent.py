@@ -24,7 +24,7 @@ def _sse(payload: dict) -> str:
     """
     dict -> 一帧SSE文本
     """
-    # data前缀 + JSON正文 + 空行(\n\n)收尾" = SSE协议里的规定的一个完整帧
+    # data前缀 + JSON正文 + 空行(\n\n)收尾 = SSE协议里规定的一个完整帧
     return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 

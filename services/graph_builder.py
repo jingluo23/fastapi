@@ -22,7 +22,7 @@ class GraphEntity(BaseModel):
     name: str = Field(description="实体名称, 去掉修饰词")
     # 实体类型: 前端按照它给节点分色, 让大模型自己归类
     type: str = Field(default="概念", description="实体类型, 如: 产品/功能/人群/技术/概念")
-    # 一句话介绍: 抽取时顺手待出, 图谱也悬浮提示用
+    # 一句话介绍: 抽取时顺手带出, 图谱悬浮提示用
     description: str = Field(default="", description="实体一句话介绍")
 
 
@@ -182,7 +182,7 @@ def build_graph(db: Session, kb_id: int) -> dict:
 
 def get_graph(db: Session, kb_id: int) -> dict:
     """
-    图谱识图: 把节点和边整理成前端图标组件需要的结构
+    图谱视图: 把节点和边整理成前端图表组件需要的结构
     """
     # 步骤1: 拿到该知识库的全部节点
     nodes = db.execute(select(GraphNode.id, GraphNode.name, GraphNode.type, GraphNode.description).where(

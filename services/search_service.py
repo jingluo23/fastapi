@@ -1,6 +1,6 @@
 """
 AI搜索引擎
-流程: 理解问题 -> 联网搜索 -> 精度网页 -> 生成带引用的回答
+流程: 理解问题 -> 联网搜索 -> 精读网页 -> 生成带引用的回答
 """
 import time
 from datetime import date, timedelta

@@ -199,7 +199,7 @@ def get_weather(city: str) -> str:
         }, timeout=_HTTP_TIMEOUT)
         resp.raise_for_status()
     except httpx.HTTPError:
-        return f"工具执行失败: 天气服务暂时不可用, 请稍后再试"
+        return "工具执行失败: 天气服务暂时不可用, 请稍后再试"
 
     # 实况数据藏在current_weather字段里(温度/风速/天气码三件套)
     current = resp.json().get("current_weather") or {}
@@ -244,7 +244,7 @@ TOOL_LIST = [get_current_time, calculator, get_weather, send_notice]
 # 按名字索引的字典
 TOOL_MAP = {t.name: t for t in TOOL_LIST}
 
-# 敏感工具名单: 在这里面的工具在执行前前必须先通过人工审批
+# 敏感工具名单: 在这里面的工具在执行前必须先通过人工审批
 SENSITIVE_TOOLS = {"send_notice"}
 
 # 前端展示用的工具清单: 名字+用途+是否敏感(敏感的工具前端会打上"需审批"的标记)

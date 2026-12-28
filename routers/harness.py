@@ -39,7 +39,7 @@ def list_tasks(db: Session = Depends(get_db), login_user: dict = Depends(get_cur
 def _sse_pipeline(db: Session, user_id: int, task_id: int, engine) -> "object":
     """
     引擎帧 -> SSE帧的翻译官(三个流式接口共用同一套翻译和落库收尾)
-    帧协议七种: harness工具清单 / agent轮次 / tool工具实况 / approval审批单 /
+    帧协议九种: harness工具清单 / agent轮次 / tool工具实况 / approval审批单 /
                approvalDone审批回执 / delta回答增量 / waiting等签字 / done交账 / error出错
     """
     sent = []  # 已下发的回答增量

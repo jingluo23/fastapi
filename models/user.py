@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import BigInteger, String, Integer, func, DateTime
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models import Base
+from models.base import Base
 
 
 class User(Base):

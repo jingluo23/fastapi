@@ -1,4 +1,5 @@
 # 创建fastapi应用实例(整个后端就靠它干活)
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,9 +12,28 @@ from core.exception_handler import register_exception_handlers
 from routers import user, index, login, profile, role, menu, chat, extract, rag, agent, team, harness, agentic_rag, \
     search, research, image, audio, cu
 
+
+# 生命周期管理器: 应用启动/关闭时自动执行(on_event写法已弃用, 官方推荐lifespan)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # ---- 启动阶段(相当于以前的startup事件) ----
+    banner = (
+        "\n------------------------------------------\n"
+        "  FastAPI权限系统 启动成功!\n"
+        f"  接口文档地址: http://localhost:{settings.server_port}/docs\n"
+        f"  后端首页地址: http://localhost:{settings.server_port}/\n"
+        "------------------------------------------"
+    )
+    logger.info(banner)
+    # yield 之前是启动逻辑, 之后是关闭逻辑
+    yield
+    # ---- 关闭阶段(相当于以前的shutdown事件): 目前暂无需要清理的资源 ----
+
+
 app = FastAPI(title="FastAPI权限系统",
               docs_url="/docs",
-              redoc_url="/redoc")
+              redoc_url="/redoc",
+              lifespan=lifespan)
 
 # 注册全局异常处理器
 register_exception_handlers(app)
@@ -66,16 +86,3 @@ app.mount("/profile", StaticFiles(directory=profile_dir), name="profile")
 media_dir = Path(settings.fast_profile)
 media_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=media_dir), name="media")
-
-
-# 后端启动标识: 应用启动完成后自动执行
-@app.on_event("startup")
-async def startup():
-    banner = (
-        "\n------------------------------------------\n"
-        "  FastAPI权限系统 启动成功!\n"
-        f"  接口文档地址: http://localhost:{settings.server_port}/docs\n"
-        f"  后端首页地址: http://localhost:{settings.server_port}/\n"
-        "------------------------------------------"
-    )
-    logger.info(banner)

@@ -1,7 +1,7 @@
 """
 查询改写服务
 作用: 在"拿问题去检索"之前, 先把问题打磨的更适合检索
-本本领: 查询改写--多轮对话里中用户爱说"它呢?/那个多少钱?"这种带有指代的短问题
+看家本领: 查询改写--多轮对话里中用户爱说"它呢?/那个多少钱?"这种带有指代的短问题
         先结合聊天历史把指代补全成独立完整的问题再去检索
 设计取舍: 改写属于"工具性辅助调用", 一次性拿结果即可, 不需要走流式
 """
@@ -102,7 +102,7 @@ def rewrite_query(db: Session, session_id: int, user_id: int, content: str) -> s
 
         # 如果是空结果或者模型嘴瓢输出内容太多(超过了原问题10倍甚至更过): 都当做失败处理
         if not rewritten or len(rewritten) > len(content) * 10 + 100:
-            logger.warning(f"查询改写输出异常, 原问题: '{rewritten[:50]}'")
+            logger.warning(f"查询改写输出异常, 改写结果: '{rewritten[:50]}'")
             return content
 
         return rewritten.strip('"“”‘\'')

@@ -213,7 +213,8 @@ class _SegmentRunner:
                     if self.task is not None and self.task.status in ("done", "rejected"):
                         self.browser.clear_state(self.task_id)
 
-            logger.info(f"网页机器人执行段结束: task={self.task_id}, status={self.task.status if self.task else 'unknown'}")
+            status = self.task.status if self.task else "unknown"
+            logger.info(f"网页机器人执行段结束: task={self.task_id}, status={status}")
         except (CuBrowserError, CuModelError, LLMServiceError, ServiceError) as e:
             self._fail(_error_message(e))
         except Exception as e:
@@ -531,7 +532,8 @@ class _SegmentRunner:
             }
             approval = cu_service.add_step(
                 self.db, self.task, round_no, "approval",
-                f"第{round_no}轮 · 等待审批: {_ACTION_LABELS.get(action_data.get('action'), '')} {snapshot['targetName']}".strip(),
+                (f"第{round_no}轮 · 等待审批: "
+                 f"{_ACTION_LABELS.get(action_data.get('action'), '')} {snapshot['targetName']}").strip(),
                 status="pending",
                 detail={
                     "action": snapshot,

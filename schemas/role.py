@@ -1,5 +1,5 @@
 """
-角色模型 relo
+角色模型 role
 """
 from datetime import datetime
 
@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_serializer
 from sqlalchemy import BigInteger, DateTime, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models import Base
+from models.base import Base
 
 
 class Role(Base):
@@ -30,7 +30,7 @@ class Role(Base):
 
 class RoleSchema(BaseModel):
     """
-    角色信息(返回给前端的格式)致
+    角色信息(返回给前端的格式)
     """
     model_config = {"populate_by_name": True, "from_attributes": True}
 
